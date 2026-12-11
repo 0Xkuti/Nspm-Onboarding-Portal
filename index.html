@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSPM Plc — Digital Onboarding & Clearance Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- STICKY TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="navigateTo('home')" style="cursor: pointer;">
+        <img src="nspm-logo.png" alt="NSPM Logo" class="brand-logo" />
+        <div>
+          <span class="brand-title">Nigerian Security Printing &amp; Minting Plc</span>
+          <span class="brand-sub">Human Resources &amp; Digital Clearance Portal</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <button type="button" class="btn btn-gold btn-sm" onclick="navigateTo('admin')">HR Admin Desk</button>
+        <button type="button" class="btn btn-outline-light btn-sm" onclick="navigateTo('home')">Home</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== VIEW 1: LANDING PAGE ==================== -->
+    <section id="view-home" class="view active">
+      <!-- HERO & GOALS / OBJECTIVES -->
+      <div class="card hero-card">
+        <span class="badge-pill">Official Onboarding &amp; Security Clearance Portal</span>
+        <h1>Welcome to Nigerian Security Printing &amp; Minting Plc</h1>
+        <p class="lead">
+          Securing Nigeria's currency and vital national security documents through precision engineering,
+          integrity, and excellence.
+        </p>
+
+        <div class="goals-grid">
+          <div class="goal-box">
+            <h3>Our Mandate</h3>
+            <p>
+              To produce high-security banknotes, coins, passports, and sensitive national documents to
+              the highest international standards of quality and confidentiality.
+            </p>
+          </div>
+          <div class="goal-box">
+            <h3>Onboarding Objectives</h3>
+            <ul>
+              <li>Streamline NYSC Corps Member and new hire documentation digitally.</li>
+              <li>Ensure thorough background, educational, and security screening compliance.</li>
+              <li>Facilitate transparent Human Resources review and internal department posting.</li>
+            </ul>
+          </div>
+          <div class="goal-box">
+            <h3>Core Values</h3>
+            <p>
+              <strong>Integrity • Security • Accountability • Excellence</strong> — Every applicant is
+              expected to provide accurate, verifiable records throughout clearance.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPLICANT CATEGORY SELECTION -->
+      <div class="card">
+        <h2>Select Applicant Category</h2>
+        <p class="muted">Choose how you are onboarding with NSPM to begin your digital clearance.</p>
+
+        <div class="form-group">
+          <label for="applicantCategory">I am a: *</label>
+          <select id="applicantCategory" required>
+            <option value="">-- Choose an option --</option>
+            <option value="corps_member">Corps Member (NYSC Posting)</option>
+            <option value="job_applicant">Applying for Job / Direct Onboarding</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="handleCategoryContinue()">
+          Continue &rarr;
+        </button>
+
+        <hr class="divider" />
+
+        <p class="muted">Already submitted a posting letter, CV, or saved a draft?</p>
+        <button type="button" class="btn btn-outline" onclick="openLookupModal()">
+          Check Status / Resume Draft
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CORPS MEMBER INTAKE ==================== -->
+    <section id="view-corps-intake" class="view">
+      <div class="card">
+        <h2>NYSC Corps Member — Initial Submission</h2>
+        <p class="muted">
+          Submit your details and NYSC posting letter for Human Resources verification. One account per email address.
+        </p>
+
+        <form id="corpsIntakeForm" onsubmit="submitCorpsIntake(event)">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="corpsName">Full Name *</label>
+              <input type="text" id="corpsName" required placeholder="Surname Firstname Middlename" />
+            </div>
+            <div class="form-group">
+              <label for="corpsEmail">Email Address *</label>
+              <input type="email" id="corpsEmail" required placeholder="you@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="corpsPhone">Phone Number *</label>
+              <input type="tel" id="corpsPhone" required placeholder="08012345678" />
+            </div>
+            <div class="form-group">
+              <label for="postingLetterFile">Upload NYSC Posting Letter (PDF / Image) *</label>
+              <input type="file" id="postingLetterFile" accept=".pdf,.png,.jpg,.jpeg" required />
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="btn btn-primary">Submit Posting Letter</button>
+            <button type="button" class="btn btn-outline" onclick="navigateTo('home')">Back</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: TEMPORARY DASHBOARD ==================== -->
+    <section id="view-temp-dashboard" class="view">
+      <div class="card">
+        <div class="flex-between">
+          <h2>Corps Member Temporary Dashboard</h2>
+          <span id="tempStatusBadge" class="status-pill pending">Pending HR Review</span>
+        </div>
+
+        <div id="tempDetails" class="summary-grid"></div>
+        <div id="tempDecisionBox" class="decision-box"></div>
+
+        <div class="button-group" style="margin-top: 1rem;">
+          <button type="button" class="btn btn-outline" onclick="navigateTo('home')">Return Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: OTP & ACCOUNT CREATION ==================== -->
+    <section id="view-otp-account" class="view">
+      <div class="card">
+        <h2>Verify OTP &amp; Activate Onboarding Account</h2>
+        <p class="muted">
+          Enter the 6-digit One-Time Passcode (OTP) issued upon HR acceptance and set a password for your onboarding dossier.
+        </p>
+
+        <form id="otpAccountForm" onsubmit="verifyOtpAndCreateAccount(event)">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="otpEmail">Registered Email Address *</label>
+              <input type="email" id="otpEmail" required />
+            </div>
+            <div class="form-group">
+              <label for="otpCodeInput">6-Digit OTP *</label>
+              <input type="text" id="otpCodeInput" maxlength="6" required placeholder="123456" />
+            </div>
+            <div class="form-group span-2">
+              <label for="accountPassword">Create Portal Password (min. 6 characters) *</label>
+              <input type="password" id="accountPassword" minlength="6" required />
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="btn btn-primary">Verify &amp; Open Onboarding Dashboard</button>
+            <button type="button" class="btn btn-outline" onclick="navigateTo('home')">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: JOB APPLICANT INTAKE ==================== -->
+    <section id="view-job-intake" class="view">
+      <div class="card">
+        <h2>Job Applicant — Direct Onboarding Registration</h2>
+        <p class="muted">Enter your details and upload your CV to proceed to the NSPM Onboarding &amp; Security Screening forms.</p>
+
+        <form id="jobIntakeForm" onsubmit="submitJobIntake(event)">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="jobName">Full Name *</label>
+              <input type="text" id="jobName" required placeholder="Surname Firstname Middlename" />
+            </div>
+            <div class="form-group">
+              <label for="jobEmail">Email Address *</label>
+              <input type="email" id="jobEmail" required placeholder="you@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="jobPhone">Phone Number *</label>
+              <input type="tel" id="jobPhone" required placeholder="08012345678" />
+            </div>
+            <div class="form-group">
+              <label for="jobRole">Role / Position Applied For *</label>
+              <input type="text" id="jobRole" required placeholder="e.g., Graduate Trainee, Accountant" />
+            </div>
+            <div class="form-group span-2">
+              <label for="jobCvFile">Upload Curriculum Vitae / CV (PDF, DOC, DOCX, or Image) *</label>
+              <input type="file" id="jobCvFile" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" required />
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="submit" class="btn btn-primary">Submit CV &amp; Proceed to Onboarding Forms &rarr;</button>
+            <button type="button" class="btn btn-outline" onclick="navigateTo('home')">Back</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: MAIN ONBOARDING DASHBOARD ==================== -->
+    <section id="view-onboarding" class="view">
+      <div class="card">
+        <div class="flex-between">
+          <div>
+            <h2>NSPM Digital Onboarding Dossier</h2>
+            <p id="activeUserBanner" class="muted"></p>
+          </div>
+          <div class="form-group" style="min-width: 240px; margin-bottom: 0;">
+            <label for="sectionNav">Jump to Section</label>
+            <select id="sectionNav" onchange="switchOnboardingSection(this.value)">
+              <option value="personal">1. Personal Information</option>
+              <option value="education">2. Educational Background</option>
+              <option value="referee">3. Referee Information</option>
+              <option value="security">4. Security Screening</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="postingStatusBanner" class="decision-box hidden" style="margin-top: 1rem;"></div>
+
+        <!-- SECTION 1: PERSONAL INFORMATION -->
+        <div id="sec-personal" class="onboarding-section active">
+          <h3>1. Personal Information</h3>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="pFirstName">First Name *</label>
+              <input type="text" id="pFirstName" required />
+            </div>
+            <div class="form-group">
+              <label for="pSurname">Surname *</label>
+              <input type="text" id="pSurname" required />
+            </div>
+            <div class="form-group">
+              <label for="pLastName">Middle / Other Name *</label>
+              <input type="text" id="pLastName" required />
+            </div>
+            <div class="form-group">
+              <label for="pDob">Date of Birth *</label>
+              <input type="date" id="pDob" required onchange="calculateAgeFromDob()" />
+            </div>
+            <div class="form-group">
+              <label for="pAge">Age *</label>
+              <input type="number" id="pAge" required readonly />
+            </div>
+            <div class="form-group">
+              <label for="pSex">Sex *</label>
+              <select id="pSex" required>
+                <option value="">-- Select --</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pNationality">Nationality *</label>
+              <select id="pNationality" required onchange="handleNationalityChange()"></select>
+            </div>
+            <div class="form-group">
+              <label for="pStateOrigin">State of Origin / Region *</label>
+              <select id="pStateOrigin" required onchange="handleStateChange()">
+                <option value="">-- Select Country First --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pLga">Local Government Area (LGA) *</label>
+              <select id="pLga" required>
+                <option value="">-- Select State First --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="pStateDoc">State of Origin Certificate / Indigene Letter *</label>
+              <input type="file" id="pStateDoc" accept=".pdf,.png,.jpg,.jpeg" required />
+              <small id="pStateDocName" class="file-label"></small>
+            </div>
+            <div class="form-group">
+              <label for="pPhone">Phone Number *</label>
+              <input type="tel" id="pPhone" required />
+            </div>
+            <div class="form-group">
+              <label for="pEmail">Email Address *</label>
+              <input type="email" id="pEmail" required />
+            </div>
+          </div>
+
+          <h4>Social Media Handles (Provide at least 2) *</h4>
+          <p id="socialCountStatus" class="muted">Filled social media handles: 0 / 2 minimum</p>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="smFacebook">Facebook</label>
+              <input type="text" id="smFacebook" oninput="updateSocialCount()" placeholder="@username or profile link" />
+            </div>
+            <div class="form-group">
+              <label for="smInstagram">Instagram</label>
+              <input type="text" id="smInstagram" oninput="updateSocialCount()" placeholder="@username" />
+            </div>
+            <div class="form-group">
+              <label for="smX">X (Twitter)</label>
+              <input type="text" id="smX" oninput="updateSocialCount()" placeholder="@username" />
+            </div>
+            <div class="form-group">
+              <label for="smWhatsapp">WhatsApp Number</label>
+              <input type="text" id="smWhatsapp" oninput="updateSocialCount()" placeholder="+234..." />
+            </div>
+            <div class="form-group">
+              <label for="smDiscord">Discord</label>
+              <input type="text" id="smDiscord" oninput="updateSocialCount()" placeholder="username" />
+            </div>
+            <div class="form-group">
+              <label for="smLinkedin">LinkedIn / Other</label>
+              <input type="text" id="smLinkedin" oninput="updateSocialCount()" placeholder="Profile URL or handle" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="pResidenceAddress">Current Residential Address *</label>
+              <textarea id="pResidenceAddress" rows="2" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="pHomeAddress">Permanent Home Address *</label>
+              <textarea id="pHomeAddress" rows="2" required></textarea>
+            </div>
+          </div>
+
+          <h4>Next of Kin Details</h4>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="nokName">Next of Kin Full Name *</label>
+              <input type="text" id="nokName" required />
+            </div>
+            <div class="form-group">
+              <label for="nokSex">Sex *</label>
+              <select id="nokSex" required>
+                <option value="">-- Select --</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="nokPhone">Phone Number *</label>
+              <input type="tel" id="nokPhone" required />
+            </div>
+            <div class="form-group">
+              <label for="nokRelationship">Relationship *</label>
+              <input type="text" id="nokRelationship" required placeholder="e.g., Father, Mother, Spouse" />
+            </div>
+            <div class="form-group span-2">
+              <label for="nokAddress">Next of Kin Address *</label>
+              <input type="text" id="nokAddress" required />
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="button" class="btn btn-primary" onclick="switchOnboardingSection('education')">
+              Next: Educational Background &rarr;
+            </button>
+            <button type="button" class="btn btn-outline" onclick="saveAndContinueLater()">Save Draft</button>
+          </div>
+        </div>
+
+        <!-- SECTION 2: EDUCATIONAL BACKGROUND -->
+        <div id="sec-education" class="onboarding-section">
+          <h3>2. Educational Background</h3>
+
+          <h4>Primary Education</h4>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="pri1Name">Primary School Name *</label>
+              <input type="text" id="pri1Name" required />
+            </div>
+            <div class="form-group">
+              <label for="pri1Start">Start Year *</label>
+              <input type="number" id="pri1Start" min="1960" max="2030" required />
+            </div>
+            <div class="form-group">
+              <label for="pri1End">End Year *</label>
+              <input type="number" id="pri1End" min="1960" max="2030" required />
+            </div>
+            <div class="form-group span-2">
+              <label for="priDoc">Primary School Certificate / FSLC Upload *</label>
+              <input type="file" id="priDoc" accept=".pdf,.png,.jpg,.jpeg" required />
+              <small id="priDocName" class="file-label"></small>
+            </div>
+            <div class="form-group" style="display:flex; align-items:center; gap:0.5rem;">
+              <input type="checkbox" id="priMultiple" onchange="toggleExtraBlock('priExtraBlock', this.checked)" />
+              <label for="priMultiple" style="margin:0;">Attended more than one primary school?</label>
+            </div>
+          </div>
+
+          <div id="priExtraBlock" class="extra-block hidden">
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="pri2Name">Second Primary School Name *</label>
+                <input type="text" id="pri2Name" />
+              </div>
+              <div class="form-group">
+                <label for="pri2Start">Start Year *</label>
+                <input type="number" id="pri2Start" min="1960" max="2030" />
+              </div>
+              <div class="form-group">
+                <label for="pri2End">End Year *</label>
+                <input type="number" id="pri2End" min="1960" max="2030" />
+              </div>
+            </div>
+          </div>
+
+          <h4>Secondary Education</h4>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="sec1Name">Secondary School Name *</label>
+              <input type="text" id="sec1Name" required />
+            </div>
+            <div class="form-group">
+              <label for="sec1Start">Start Year *</label>
+              <input type="number" id="sec1Start" min="1960" max="2030" required />
+            </div>
+            <div class="form-group">
+              <label for="sec1End">End Year *</label>
+              <input type="number" id="sec1End" min="1960" max="2030" required />
+            </div>
+            <div class="form-group span-2">
+              <label for="secDoc">SSCE / WAEC / NECO Result Upload *</label>
+              <input type="file" id="secDoc" accept=".pdf,.png,.jpg,.jpeg" required />
+              <small id="secDocName" class="file-label"></small>
+            </div>
+            <div class="form-group" style="display:flex; align-items:center; gap:0.5rem;">
+              <input type="checkbox" id="secMultiple" onchange="toggleExtraBlock('secExtraBlock', this.checked)" />
+              <label for="secMultiple" style="margin:0;">Attended more than one secondary school?</label>
+            </div>
+          </div>
+
+          <div id="secExtraBlock" class="extra-block hidden">
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="sec2Name">Second Secondary School Name *</label>
+                <input type="text" id="sec2Name" />
+              </div>
+              <div class="form-group">
+                <label for="sec2Start">Start Year *</label>
+                <input type="number" id="sec2Start" min="1960" max="2030" />
+              </div>
+              <div class="form-group">
+                <label for="sec2End">End Year *</label>
+                <input type="number" id="sec2End" min="1960" max="2030" />
+              </div>
+            </div>
+          </div>
+
+          <h4>Tertiary Education</h4>
+          <datalist id="globalUniversitiesList"></datalist>
+          <div class="grid-3">
+            <div class="form-group span-2">
+              <label for="uniSchool">University / Polytechnic / Institution *</label>
+              <input
+                type="text"
+                id="uniSchool"
+                list="globalUniversitiesList"
+                oninput="searchGlobalUniversities(this.value)"
+                required
+                placeholder="Start typing to search global universities..."
+              />
+              <small id="uniSearchStatus" class="muted"></small>
+            </div>
+            <div class="form-group">
+              <label for="uniDiscipline">Course / Discipline *</label>
+              <input type="text" id="uniDiscipline" required />
+            </div>
+            <div class="form-group">
+              <label for="uniGrade">Class of Degree / Grade *</label>
+              <select id="uniGrade" required>
+                <option value="">-- Select Grade --</option>
+                <option value="First Class / Distinction">First Class / Distinction</option>
+                <option value="Second Class Upper (2:1) / Upper Credit">Second Class Upper (2:1) / Upper Credit</option>
+                <option value="Second Class Lower (2:2) / Lower Credit">Second Class Lower (2:2) / Lower Credit</option>
+                <option value="Third Class / Pass">Third Class / Pass</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="uniYear">Graduation Year *</label>
+              <input type="number" id="uniYear" min="1970" max="2030" required />
+            </div>
+            <div class="form-group">
+              <label for="uniDoc">Degree Certificate / Statement of Result *</label>
+              <input type="file" id="uniDoc" accept=".pdf,.png,.jpg,.jpeg" required />
+              <small id="uniDocName" class="file-label"></small>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="button" class="btn btn-outline" onclick="switchOnboardingSection('personal')">&larr; Previous</button>
+            <button type="button" class="btn btn-primary" onclick="switchOnboardingSection('referee')">
+              Next: Referee Information &rarr;
+            </button>
+            <button type="button" class="btn btn-outline" onclick="saveAndContinueLater()">Save Draft</button>
+          </div>
+        </div>
+
+        <!-- SECTION 3: REFEREE INFORMATION -->
+        <div id="sec-referee" class="onboarding-section">
+          <h3>3. Referee Information (3 Credible Referees Required)</h3>
+          <p class="muted">Provide three (3) verifiable referees who are not immediate family members.</p>
+          <div id="refereesContainer"></div>
+
+          <div class="button-group">
+            <button type="button" class="btn btn-outline" onclick="switchOnboardingSection('education')">&larr; Previous</button>
+            <button type="button" class="btn btn-primary" onclick="switchOnboardingSection('security')">
+              Next: Security Screening &rarr;
+            </button>
+            <button type="button" class="btn btn-outline" onclick="saveAndContinueLater()">Save Draft</button>
+          </div>
+        </div>
+
+        <!-- SECTION 4: SECURITY SCREENING -->
+        <div id="sec-security" class="onboarding-section">
+          <h3>4. Security Screening &amp; Document Verification</h3>
+
+          <h4>A. Primary School Verification (FSLC)</h4>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="fslcSchool">Primary School Name *</label>
+              <input type="text" id="fslcSchool" required />
+            </div>
+            <div class="form-group">
+              <label for="fslcCertFile">FSLC Certificate Upload *</label>
+              <input type="file" id="fslcCertFile" accept=".pdf,.png,.jpg,.jpeg" required />
+              <small id="fslcCertName" class="file-label"></small>
+            </div>
+            <div class="form-group">
+              <label for="fslcTestimonialFile">Primary School Testimonial Upload *</label>
+              <input type="file" id="fslcTestimonialFile" accept=".pdf,.png,.jpg,.jpeg" required />
+              <small id="fslcTestimonialName" class="file-label"></small>
+            </div>
+          </div>
+          <div class="form-group" style="display:flex; align-items:center; gap:0.5rem;">
+            <input type="checkbox" id="fslcTwoSchools" onchange="toggleExtraBlock('fslcExtraBlock', this.checked)" />
+            <label for="fslcTwoSchools" style="margin:0;">Upload documents for a second primary school?</label>
+          </div>
+          <div id="fslcExtraBlock" class="extra-block hidden">
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="fslcSchool2">Second Primary School Name *</label>
+                <input type="text" id="fslcSchool2" />
+              </div>
+              <div class="form-group">
+                <label for="fslcCertFile2">Second FSLC Certificate *</label>
+                <input type="file" id="fslcCertFile2" accept=".pdf,.png,.jpg,.jpeg" />
+                <small id="fslcCertName2" class="file-label"></small>
+              </div>
+              <div class="form-group">
+                <label for="fslcTestimonialFile2">Second Primary Testimonial *</label>
+                <input type="file" id="fslcTestimonialFile2" accept=".pdf,.png,.jpg,.jpeg" />
+                <small id="fslcTestimonialName2" class="file-label"></small>
+              </div>
+            </div>
+          </div>
+
+          <h4>B. Secondary School Verification</h4>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="secScreenSchool">Secondary School Name *</label>
+              <input type="text" id="secScreenSchool" required />
+            </div>
+            <div class="form-group">
+              <label for="secExamBody">Examination Body (WAEC / NECO / NABTEB) *</label>
+              <input type="text" id="secExamBody" required />
+            </div>
+            <div class="form-group">
+              <label for="secScreenDocs">SSCE Certificate &amp; Testimonial Upload *</label>
+              <input type="file" id="secScreenDocs" accept=".pdf,.png,.jpg,.jpeg" required />
+              <small id="secScreenDocsName" class="file-label"></small>
+            </div>
+          </div>
+          <div class="form-group" style="display:flex; align-items:center; gap:0.5rem;">
+            <input type="checkbox" id="secTwoSchools" onchange="toggleExtraBlock('secScreenExtraBlock', this.checked)" />
+            <label for="secTwoSchools" style="margin:0;">Upload documents for a second secondary school?</label>
+          </div>
+          <div id="secScreenExtraBlock" class="extra-block hidden">
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="secScreenSchool2">Second Secondary School Name *</label>
+                <input type="text" id="secScreenSchool2" />
+              </div>
+              <div class="form-group">
+                <label for="secExamBody2">Second Examination Body *</label>
+                <input type="text" id="secExamBody2" />
+              </div>
+              <div class="form-group">
+                <label for="secScreenDocs2">Second Secondary Documents *</label>
+                <input type="file" id="secScreenDocs2" accept=".pdf,.png,.jpg,.jpeg" />
+                <small id="secScreenDocsName2" class="file-label"></small>
+              </div>
+            </div>
+          </div>
+
+          <h4>C. Tertiary Institution Verification</h4>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="terSchool">Institution Name *</label>
+              <input type="text" id="terSchool" list="globalUniversitiesList" required />
+            </div>
+            <div class="form-group">
+              <label for="terStartYear">Admission Year *</label>
+              <input type="number" id="terStartYear" min="1970" max="2030" required />
+            </div>
+            <div class="form-group">
+              <label for="terEndYear">Graduation Year *</label>
+              <input type="number" id="terEndYear" min="1970" max="2030" required />
+            </div>
+            <div class="form-group">
+              <label for="terDiscipline">Course of Study *</label>
+              <input type="text" id="terDiscipline" required />
+            </div>
+            <div class="form-group">
+              <label for="terGrade">Final Grade / Class *</label>
+              <input type="text" id="terGrade" required />
+            </div>
+            <div class="form-group">
+              <label for="terDoc">Degree / NYSC Call-Up / Clearance Upload *</label>
+              <input type="file" id="terDoc" accept=".pdf,.png,.jpg,.jpeg" required />
+              <small id="terDocName" class="file-label"></small>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="button" class="btn btn-outline" onclick="switchOnboardingSection('referee')">&larr; Previous</button>
+            <button type="button" class="btn btn-primary" onclick="submitFinalOnboarding()">
+              Submit Complete Onboarding Dossier
+            </button>
+            <button type="button" class="btn btn-outline" onclick="saveAndContinueLater()">Save Draft</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: HR ADMIN DESK ==================== -->
+    <section id="view-admin" class="view">
+      <!-- ADMIN LOGIN -->
+      <div id="adminLoginCard" class="card" style="max-width: 480px; margin: 0 auto;">
+        <h2>HR Admin Desk Sign-In</h2>
+        <p class="muted">Authorized Human Resources personnel only.</p>
+
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label for="adminEmail">HR Admin Email *</label>
+            <input type="email" id="adminEmail" required placeholder="admin@nspm.gov.ng" />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword">Password *</label>
+            <input type="password" id="adminPassword" required />
+          </div>
+          <div class="button-group">
+            <button type="submit" class="btn btn-primary">Sign In</button>
+            <button type="button" class="btn btn-outline" onclick="navigateTo('home')">Back</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ADMIN DASHBOARD -->
+      <div id="adminDashboardCard" class="card hidden">
+        <div class="flex-between">
+          <div>
+            <h2>HR Administration &amp; Posting Desk</h2>
+            <p id="adminSessionBanner" class="muted"></p>
+          </div>
+          <div class="button-group">
+            <button type="button" class="btn btn-outline btn-sm" onclick="refreshAdminTable()">Refresh</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="handleAdminLogout()">Sign Out</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 1rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Applicant</th>
+                <th>Category</th>
+                <th>Contact</th>
+                <th>Posting Letter / CV</th>
+                <th>HR Status &amp; OTP</th>
+                <th>Internal Department Posting</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- LOOKUP MODAL -->
+  <div id="lookupModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Check Status or Resume Onboarding</h3>
+      <p class="muted">Enter the email address you used during initial registration.</p>
+      <div class="form-group">
+        <label for="lookupEmailInput">Registered Email Address *</label>
+        <input type="email" id="lookupEmailInput" placeholder="you@example.com" />
+      </div>
+      <div class="button-group">
+        <button type="button" class="btn btn-primary" onclick="lookupRecordByEmail()">Continue</button>
+        <button type="button" class="btn btn-outline" onclick="closeModal('lookupModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REFEREE WARNING MODAL -->
+  <div id="refereeWarningModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Important Referee Verification Notice</h3>
+      <p>
+        Please ensure all three (3) referees listed are reachable, credible individuals who know you professionally or
+        academically. NSPM Security &amp; HR will contact them directly during background verification.
+      </p>
+      <button type="button" class="btn btn-primary" onclick="closeModal('refereeWarningModal')">I Understand</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
