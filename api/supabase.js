@@ -3,12 +3,12 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim();
+  const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim().replace(/\/$/, "");
   const SUPABASE_KEY = (process.env.SUPABASE_PUBLISHABLE_KEY || "").trim();
 
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     return res.status(500).json({
-      error: "Server Supabase configuration missing.",
+      error: "Server Supabase configuration missing. Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in Vercel and Redeploy.",
       hasUrl: Boolean(SUPABASE_URL),
       hasKey: Boolean(SUPABASE_KEY)
     });
